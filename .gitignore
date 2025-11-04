@@ -17,10 +17,6 @@ env/
 *.xml
 *.html
 
-# Allure
-allure-results/
-allure-report/
-
 # IDE / редакторы
 .vscode/
 .idea/
