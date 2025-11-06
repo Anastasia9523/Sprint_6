@@ -40,3 +40,31 @@ class BasePage:
     @allure.step('Получаем текущий URL страницы')
     def get_current_url(self):
         return self.driver.current_url
+    
+    @allure.step("Ожидаем появления новой вкладки браузера")
+    def wait_for_new_tab_to_open(self, timeout=10):
+        WebDriverWait(self.driver, timeout).until(lambda d: len(d.window_handles) > 1)
+
+    @allure.step("Ожидаем, пока URL будет содержать текст: {text}")
+    def wait_for_url_contains(self, text, timeout=10):
+        WebDriverWait(self.driver, timeout).until(EC.url_contains(text))
+
+    @allure.step("Ожидаем, пока элемент {locator} станет видимым")
+    def wait_for_visible(self, locator, timeout=10):
+        return WebDriverWait(self.driver, timeout).until(EC.visibility_of_element_located(locator))
+
+    @allure.step("Ожидаем, пока все элементы {locator} станут видимыми")
+    def wait_for_all_visible(self, locator, timeout=10):
+        return WebDriverWait(self.driver, timeout).until(EC.visibility_of_all_elements_located(locator))
+
+    @allure.step("Ожидаем, пока все элементы {locator} появятся в DOM")
+    def wait_for_all_present(self, locator, timeout=10):
+        return WebDriverWait(self.driver, timeout).until(EC.presence_of_all_elements_located(locator))
+    
+    @allure.step("Ожидаем, пока элемент {locator} станет кликабельным")
+    def wait_for_clickable(self, locator, timeout=10):
+        return WebDriverWait(self.driver, timeout).until(EC.element_to_be_clickable(locator))
+
+    @allure.step("Скроллим элемент {element} в видимую область")
+    def scroll_into_view(self, element):
+        self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", element)
