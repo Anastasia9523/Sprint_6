@@ -2,7 +2,7 @@ import allure
 from .base_page import BasePage
 from locators.main_page_locators import MainPageLocators as Locators
 from selenium.common.exceptions import ElementClickInterceptedException
-import time
+from selenium.webdriver.common.by import By
 
 class MainPage(BasePage):
     
@@ -39,9 +39,9 @@ class MainPage(BasePage):
         for question in questions:
             if question_text in question.text:
                 self.scroll_into_view(question)
-                time.sleep(0.3)
+                clickable_question = self.wait_for_clickable(Locators.QUESTION_BLOCKS)
                 try:
-                    question.click()
+                    clickable_question.click()
                 except ElementClickInterceptedException:
                     self.driver.execute_script("arguments[0].click();", question)
                 return
@@ -49,12 +49,16 @@ class MainPage(BasePage):
 
     @allure.step("Получаем текст ответа на вопрос: {question_text}")
     def get_answer_text(self, question_text):
+
         questions = self.get_elements(Locators.QUESTION_BLOCKS)
-        answers = self.get_elements(Locators.ANSWER_BLOCKS)
-        for question, answer in zip(questions, answers):
+        for index, question in enumerate(questions):
             if question_text in question.text:
-                return answer.text
-        raise Exception(f"Ответ для '{question_text}' не найден")
+            
+                answer_locator = (By.XPATH, f"({Locators.ANSWER_BLOCKS[1]})[{index + 1}]")
+                answer_element = self.wait_for_visible(answer_locator)
+                return answer_element.text.strip()
+
+        raise Exception(f"Не найден ответ для вопроса: {question_text}")
 
     @allure.step("Кликаем по логотипу Самоката")
     def click_samokat_logo(self):
@@ -63,12 +67,3 @@ class MainPage(BasePage):
     @allure.step("Кликаем по логотипу Яндекса")
     def click_yandex_logo(self):
         self.click(Locators.YANDEX_LOGO)
-
-    @allure.step("Переключаемся на новую вкладку")
-    def switch_to_new_window(self):
-        current_window = self.driver.current_window_handle
-        all_windows = self.driver.window_handles
-        for window in all_windows:
-            if window != current_window:
-                self.driver.switch_to.window(window)
-                break
