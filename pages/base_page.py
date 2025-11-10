@@ -68,3 +68,16 @@ class BasePage:
     @allure.step("Скроллим элемент {element} в видимую область")
     def scroll_into_view(self, element):
         self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", element)
+
+    @allure.step("Переключаемся на новую вкладку")
+    def switch_to_new_window(self):
+        current_window = self.driver.current_window_handle
+        all_windows = self.driver.window_handles
+        for window in all_windows:
+            if window != current_window:
+                self.driver.switch_to.window(window)
+                break
+
+    @allure.step("Ожидаем появления элемента по локатору")
+    def wait_for_visible(self, locator, timeout=10):
+        return WebDriverWait(self.driver, timeout).until(EC.visibility_of_element_located(locator))
